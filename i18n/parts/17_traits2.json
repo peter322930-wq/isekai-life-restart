@@ -1,0 +1,362 @@
+{
+ "靈根天成": [
+  "Born Spirit Root",
+  "天成の霊根",
+  "타고난 영근"
+ ],
+ "測靈石摸了一下就裂了。魔力 +4、潛能 +2": [
+  "The spirit-testing stone cracked the moment you touched it. Magic +4, Potential +2",
+  "霊根測定の石に触れた瞬間、ひびが入った。魔力 +4、潜在力 +2",
+  "영근 측정석에 손을 대자마자 금이 갔다. 마력 +4, 잠재력 +2"
+ ],
+ "廢柴體質": [
+  "Born Loser",
+  "落ちこぼれ体質",
+  "폐급 체질"
+ ],
+ "家族測試拿了第一名，倒數的。潛能 +5、魔力 −2": [
+  "You placed first in the family test. From the bottom. Potential +5, Magic −2",
+  "一族の試験で一位を取った。下から数えて。潜在力 +5、魔力 −2",
+  "가문 시험에서 1등을 했다. 뒤에서부터. 잠재력 +5, 마력 −2"
+ ],
+ "戒指裡的老爺爺": [
+  "The Old Man in the Ring",
+  "指輪の中の爺さん",
+  "반지 속 할아버지"
+ ],
+ "你的戒指偶爾會嘆氣，還會指點你。智力 +2、魔力 +2、精神狀態 −5": [
+  "Your ring sighs now and then, and sometimes gives you advice. Intellect +2, Magic +2, Sanity −5",
+  "指輪がときどきため息をつき、助言までしてくる。知力 +2、魔力 +2、精神 −5",
+  "반지가 가끔 한숨을 쉬고, 조언까지 해 준다. 지능 +2, 마력 +2, 정신력 −5"
+ ],
+ "回歸者": [
+  "Regressor",
+  "回帰者",
+  "회귀자"
+ ],
+ "你已經活過這一輩子一次了，只是細節記不太清楚。智力 +3、幸運 +3、意志 +2": [
+  "You've already lived this life once. You just don't remember the details very well. Intellect +3, Luck +3, Willpower +2",
+  "この人生を一度もう生きている。細かいところはよく覚えていないが。知力 +3、幸運 +3、意志 +2",
+  "이번 생을 이미 한 번 살아 봤다. 자세한 건 잘 기억나지 않지만. 지능 +3, 행운 +3, 의지 +2"
+ ],
+ "塔的邀請函": [
+  "Invitation to the Tower",
+  "塔からの招待状",
+  "탑의 초대장"
+ ],
+ "出生那天，床頭出現一張寫著你名字的邀請函。力量 +2、敏捷 +2、精神狀態 −5": [
+  "On the day you were born, an invitation with your name on it appeared by your bed. Strength +2, Agility +2, Sanity −5",
+  "生まれた日、枕元にあなたの名前入りの招待状が置かれていた。筋力 +2、敏捷 +2、精神 −5",
+  "태어난 날, 머리맡에 당신 이름이 적힌 초대장이 놓여 있었다. 힘 +2, 민첩 +2, 정신력 −5"
+ ],
+ "惡役臉": [
+  "Villain Face",
+  "悪役顔",
+  "악역 얼굴"
+ ],
+ "你一笑，大家就以為你在打壞主意。容顏 +3、善惡 −5": [
+  "Whenever you smile, everyone assumes you are plotting something. Looks +3, Karma −5",
+  "あなたが笑うと、みんな何か企んでいると思う。容姿 +3、善悪 −5",
+  "당신이 웃으면 다들 뭔가 꾸민다고 생각한다. 외모 +3, 선악 −5"
+ ],
+ "慢活主義": [
+  "Slow Life",
+  "スローライフ主義",
+  "슬로 라이프"
+ ],
+ "你只想在鄉下種田。壽命 +8、財富 −1、精神狀態 +5": [
+  "All you want is to farm in the countryside. Lifespan +8, Wealth −1, Sanity +5",
+  "田舎で畑を耕したいだけ。寿命 +8、財力 −1、精神 +5",
+  "그저 시골에서 농사나 짓고 싶다. 수명 +8, 재산 −1, 정신력 +5"
+ ],
+ "商人之子": [
+  "Merchant's Child",
+  "商人の子",
+  "상인의 자식"
+ ],
+ "你會說的第一個字是「打折」。財富 +4、善惡 −2": [
+  "Your first word was “discount.” Wealth +4, Karma −2",
+  "最初に覚えた言葉は「値引き」。財力 +4、善悪 −2",
+  "처음 한 말은 ‘할인’이었다. 재산 +4, 선악 −2"
+ ],
+ "沒落貴族": [
+  "Fallen Nobility",
+  "没落貴族",
+  "몰락 귀족"
+ ],
+ "家裡只剩家徽和債。容顏 +2、財富 −2、意志 +2": [
+  "All your family has left is a crest and debts. Looks +2, Wealth −2, Willpower +2",
+  "家に残っているのは家紋と借金だけ。容姿 +2、財力 −2、意志 +2",
+  "집에 남은 건 가문의 문장과 빚뿐이다. 외모 +2, 재산 −2, 의지 +2"
+ ],
+ "吟遊詩人的耳朵": [
+  "A Bard's Ear",
+  "吟遊詩人の耳",
+  "음유시인의 귀"
+ ],
+ "聽過一次的歌就忘不了。創造力 +3": [
+  "You never forget a song after hearing it once. Creativity +3",
+  "一度聞いた歌は忘れない。創造力 +3",
+  "한 번 들은 노래는 잊지 않는다. 창의력 +3"
+ ],
+ "鐵胃": [
+  "Iron Stomach",
+  "鉄の胃袋",
+  "강철 위장"
+ ],
+ "你吃過史萊姆，還想再吃。健康 +3、精神狀態 −3": [
+  "You've eaten slime, and you'd eat it again. Health +3, Sanity −3",
+  "スライムを食べたことがあり、また食べたいと思っている。健康 +3、精神 −3",
+  "슬라임을 먹어 봤고, 또 먹고 싶다. 건강 +3, 정신력 −3"
+ ],
+ "夜貓子": [
+  "Night Owl",
+  "夜型",
+  "올빼미족"
+ ],
+ "晚上效率特別好，白天特別差。智力 +2、創造力 +1、健康 −2": [
+  "You're brilliant at night and useless by day. Intellect +2, Creativity +1, Health −2",
+  "夜はやたらはかどり、昼はまるでだめ。知力 +2、創造力 +1、健康 −2",
+  "밤에는 능률이 끝내주고, 낮에는 엉망이다. 지능 +2, 창의력 +1, 건강 −2"
+ ],
+ "膽小鬼": [
+  "Scaredy-cat",
+  "臆病者",
+  "겁쟁이"
+ ],
+ "你跑得比誰都快，因為你比誰都怕。敏捷 +4、意志 −2": [
+  "You run faster than anyone, because you're more scared than anyone. Agility +4, Willpower −2",
+  "誰よりも足が速い。誰よりも怖がりだから。敏捷 +4、意志 −2",
+  "누구보다 빨리 달린다. 누구보다 겁이 많으니까. 민첩 +4, 의지 −2"
+ ],
+ "說謊會打嗝": [
+  "Hiccup Liar",
+  "嘘をつくとしゃっくり",
+  "거짓말하면 딸꾹질"
+ ],
+ "所以你從來不說謊。善惡 +10、財富 −1": [
+  "So you never lie. Karma +10, Wealth −1",
+  "だから嘘は一度もついたことがない。善悪 +10、財力 −1",
+  "그래서 거짓말을 한 번도 안 했다. 선악 +10, 재산 −1"
+ ],
+ "聖光體質": [
+  "Holy Glow",
+  "聖光体質",
+  "성광 체질"
+ ],
+ "你身上會發一點點光，晚上很難睡。信仰 +10、健康 +1": [
+  "You give off a faint glow, which makes sleeping at night difficult. Faith +10, Health +1",
+  "体がほんのり光るので、夜は寝づらい。信仰 +10、健康 +1",
+  "몸에서 희미한 빛이 나서 밤에 잠들기 힘들다. 신앙 +10, 건강 +1"
+ ],
+ "被詛咒的血脈": [
+  "Cursed Bloodline",
+  "呪われた血筋",
+  "저주받은 혈통"
+ ],
+ "祖先得罪了某個神。信仰 −5、魔力 +3、潛能 +2": [
+  "One of your ancestors offended a god. Faith −5, Magic +3, Potential +2",
+  "先祖がどこかの神の機嫌を損ねた。信仰 −5、魔力 +3、潜在力 +2",
+  "조상이 어떤 신의 심기를 건드렸다. 신앙 −5, 마력 +3, 잠재력 +2"
+ ],
+ "龍之血": [
+  "Dragon's Blood",
+  "竜の血",
+  "용의 피"
+ ],
+ "你的指甲比別人硬一點，脾氣也是。力量 +3、健康 +2、意志 +1": [
+  "Your nails are a little harder than other people’s. So is your temper. Strength +3, Health +2, Willpower +1",
+  "爪が人より少し硬い。気性もだ。筋力 +3、健康 +2、意志 +1",
+  "손톱이 남보다 조금 단단하다. 성질도 그렇다. 힘 +3, 건강 +2, 의지 +1"
+ ],
+ "雙胞胎": [
+  "Twin",
+  "双子",
+  "쌍둥이"
+ ],
+ "大家常把你們認錯，你們也常故意讓他們認錯。容顏 +1、精神狀態 +5、幸運 +1": [
+  "People mix the two of you up all the time, and you often let them on purpose. Looks +1, Sanity +5, Luck +1",
+  "よく取り違えられるし、わざと取り違えさせることもよくある。容姿 +1、精神 +5、幸運 +1",
+  "사람들이 자주 헷갈려 하고, 둘이 일부러 헷갈리게 할 때도 많다. 외모 +1, 정신력 +5, 행운 +1"
+ ],
+ "心算天才": [
+  "Mental Math Prodigy",
+  "暗算の天才",
+  "암산 천재"
+ ],
+ "你算錢從來不用算盤。智力 +2、財富 +2": [
+  "You never need an abacus to count money. Intellect +2, Wealth +2",
+  "お金の計算にそろばんはいらない。知力 +2、財力 +2",
+  "돈 계산에 주판이 필요 없다. 지능 +2, 재산 +2"
+ ],
+ "抽卡運": [
+  "Gacha Luck",
+  "ガチャ運",
+  "가챠 운"
+ ],
+ "十連必出金，但只有十連。幸運 +5、財富 −2": [
+  "Every ten-pull gets you a gold. Only ten-pulls. Luck +5, Wealth −2",
+  "十連なら必ず金が出る。十連なら。幸運 +5、財力 −2",
+  "10연차에서는 반드시 금색이 뜬다. 10연차에서만. 행운 +5, 재산 −2"
+ ],
+ "前世是工程師": [
+  "Ex-Programmer",
+  "前世はエンジニア",
+  "전생은 개발자"
+ ],
+ "你看到魔法陣就想除錯。智力 +3、魔力 +1、精神狀態 −3": [
+  "Whenever you see a magic circle, you want to debug it. Intellect +3, Magic +1, Sanity −3",
+  "魔法陣を見るとデバッグしたくなる。知力 +3、魔力 +1、精神 −3",
+  "마법진을 보면 디버깅하고 싶어진다. 지능 +3, 마력 +1, 정신력 −3"
+ ],
+ "前世是實況主": [
+  "Ex-Streamer",
+  "前世は配信者",
+  "전생은 스트리머"
+ ],
+ "你習慣自言自語，好像有人在看。容顏 +2、創造力 +2、精神狀態 −3": [
+  "You talk to yourself out of habit, as if someone is watching. Looks +2, Creativity +2, Sanity −3",
+  "つい独り言を言ってしまう。誰かが見ているかのように。容姿 +2、創造力 +2、精神 −3",
+  "습관처럼 혼잣말을 한다. 누가 보고 있는 것처럼. 외모 +2, 창의력 +2, 정신력 −3"
+ ],
+ "主角光環": [
+  "Protagonist's Aura",
+  "主人公補正",
+  "주인공 버프"
+ ],
+ "你走到哪裡，事情就發生到哪裡。全部能力 +2、幸運 +2": [
+  "Wherever you go, things start happening. All stats +2, Luck +2",
+  "行く先々で何かが起こる。全能力 +2、幸運 +2",
+  "가는 곳마다 일이 터진다. 모든 능력 +2, 행운 +2"
+ ],
+ "村民 A": [
+  "Villager A",
+  "村人A",
+  "마을 주민 A"
+ ],
+ "你這輩子的台詞只有一句：「歡迎來到這個村子。」壽命 +10、潛能 −1": [
+  "Your only line in this life: “Welcome to our village.” Lifespan +10, Potential −1",
+  "この人生のセリフは一つだけ。「ようこそ、この村へ」寿命 +10、潜在力 −1",
+  "이번 생의 대사는 하나뿐이다. ‘이 마을에 오신 걸 환영합니다.’ 수명 +10, 잠재력 −1"
+ ],
+ "天生神力": [
+  "Born Strong",
+  "生まれつきの怪力",
+  "타고난 괴력"
+ ],
+ "你兩歲時把門把拔了下來。力量 +4、智力 −1": [
+  "At age two, you pulled a doorknob clean off. Strength +4, Intellect −1",
+  "二歳のとき、ドアノブを引っこ抜いた。筋力 +4、知力 −1",
+  "두 살 때 문고리를 뽑아 버렸다. 힘 +4, 지능 −1"
+ ],
+ "照鏡子會笑": [
+  "Mirror Smiler",
+  "鏡を見ると笑う",
+  "거울 보면 웃음"
+ ],
+ "你非常喜歡自己。容顏 +1、精神狀態 +10、善惡 −1": [
+  "You like yourself a lot. Looks +1, Sanity +10, Karma −1",
+  "自分のことがとても好き。容姿 +1、精神 +10、善悪 −1",
+  "자기 자신을 아주 좋아한다. 외모 +1, 정신력 +10, 선악 −1"
+ ],
+ "話少": [
+  "Quiet Type",
+  "口数が少ない",
+  "말수 적음"
+ ],
+ "你很少開口，但開口大家都會聽。意志 +2、聲望 +2": [
+  "You rarely speak, but when you do, everyone listens. Willpower +2, Renown +2",
+  "めったに口を開かないが、話せばみんな耳を傾ける。意志 +2、名声 +2",
+  "좀처럼 말이 없지만, 입을 열면 다들 귀를 기울인다. 의지 +2, 명성 +2"
+ ],
+ "前世是貓": [
+  "Cat in a Past Life",
+  "前世は猫",
+  "전생은 고양이"
+ ],
+ "你還是喜歡曬太陽，而且總是四腳著地。敏捷 +3、幸運 +2、智力 −1": [
+  "You still love sunbathing, and you always land on your feet. Agility +3, Luck +2, Intellect −1",
+  "今でも日なたぼっこが好きで、いつも足から着地する。敏捷 +3、幸運 +2、知力 −1",
+  "여전히 햇볕 쬐는 걸 좋아하고, 언제나 네 발로 착지한다. 민첩 +3, 행운 +2, 지능 −1"
+ ],
+ "劍心": [
+  "Sword Heart",
+  "剣心",
+  "검심"
+ ],
+ "你第一次拿起木棍，就站對了姿勢。力量 +2、敏捷 +2、意志 +2": [
+  "The first time you picked up a stick, your stance was already perfect. Strength +2, Agility +2, Willpower +2",
+  "初めて棒切れを握ったとき、もう構えが正しかった。筋力 +2、敏捷 +2、意志 +2",
+  "처음 막대기를 쥐었을 때부터 자세가 완벽했다. 힘 +2, 민첩 +2, 의지 +2"
+ ],
+ "狗鼻子": [
+  "Bloodhound Nose",
+  "犬並みの鼻",
+  "개코"
+ ],
+ "你聞得出藥水有沒有過期。智力 +1、健康 +2": [
+  "You can smell whether a potion has expired. Intellect +1, Health +2",
+  "ポーションの賞味期限切れを嗅ぎ分けられる。知力 +1、健康 +2",
+  "물약 유통기한이 지났는지 냄새로 안다. 지능 +1, 건강 +2"
+ ],
+ "前世的債": [
+  "Past-Life Debt",
+  "前世の借金",
+  "전생의 빚"
+ ],
+ "連轉生都沒能逃掉。財富 −4、意志 +3、潛能 +1": [
+  "Not even reincarnation got you out of it. Wealth −4, Willpower +3, Potential +1",
+  "転生しても逃げられなかった。財力 −4、意志 +3、潜在力 +1",
+  "환생해도 도망치지 못했다. 재산 −4, 의지 +3, 잠재력 +1"
+ ],
+ "隱世高人的徒弟": [
+  "Hermit Master's Disciple",
+  "隠者の弟子",
+  "은둔 고수의 제자"
+ ],
+ "你小時候迷路，被山上的老人收留了三天。魔力 +2、意志 +2、潛能 +2": [
+  "You got lost as a child and were taken in by an old man on the mountain for three days. Magic +2, Willpower +2, Potential +2",
+  "子どものころ迷子になり、山の老人に三日間かくまわれた。魔力 +2、意志 +2、潜在力 +2",
+  "어릴 때 길을 잃고, 산속 노인에게 사흘 동안 거둬졌다. 마력 +2, 의지 +2, 잠재력 +2"
+ ],
+ "美到困擾": [
+  "Inconveniently Beautiful",
+  "美しすぎて困る",
+  "너무 예뻐서 곤란"
+ ],
+ "你出門要戴面具。容顏 +5、精神狀態 −8": [
+  "You have to wear a mask when you go out. Looks +5, Sanity −8",
+  "外出には仮面が欠かせない。容姿 +5、精神 −8",
+  "외출할 땐 가면을 써야 한다. 외모 +5, 정신력 −8"
+ ],
+ "時差": [
+  "Out of Sync",
+  "時差ボケ",
+  "시차 적응 실패"
+ ],
+ "你永遠覺得現在是三年前。壽命 +5、智力 −1、精神狀態 +5": [
+  "You always feel like it’s three years ago. Lifespan +5, Intellect −1, Sanity +5",
+  "いつも今が三年前だと思っている。寿命 +5、知力 −1、精神 +5",
+  "늘 지금이 3년 전인 것 같다. 수명 +5, 지능 −1, 정신력 +5"
+ ],
+ "好人": [
+  "Good Person",
+  "いい人",
+  "착한 사람"
+ ],
+ "你會把迷路的史萊姆送回家。善惡 +15、財富 −1": [
+  "You walk lost slimes back home. Karma +15, Wealth −1",
+  "迷子のスライムを家まで送り届ける。善悪 +15、財力 −1",
+  "길 잃은 슬라임을 집까지 데려다준다. 선악 +15, 재산 −1"
+ ],
+ "轉生小說讀者": [
+  "Isekai Novel Reader",
+  "転生小説の読者",
+  "환생물 독자"
+ ],
+ "你讀過一千本轉生小說，所以一點都不驚訝。精神狀態 +10、智力 +1": [
+  "You've read a thousand reincarnation novels, so none of this surprises you. Sanity +10, Intellect +1",
+  "転生小説を千冊読んできたので、まったく驚かない。精神 +10、知力 +1",
+  "환생 소설을 천 권 읽어서, 하나도 놀랍지 않다. 정신력 +10, 지능 +1"
+ ]
+}

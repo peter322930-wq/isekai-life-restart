@@ -1,0 +1,7 @@
+{
+"回到選擇": ["Back to the choice", "選択に戻る", "선택으로 돌아가기"],
+"先看紀錄": ["Check the log", "記録を見る", "기록 먼저 보기"],
+"拉滑桿或按兩邊的 −／＋ 分配，不知道怎麼分就按「交給命運」。": ["Drag the sliders or tap − / + on either side. Not sure how to split them? Tap “Leave it to fate.”", "スライダーを動かすか、両側の − / + で振り分けよう。迷ったら「運命に任せる」を押してね。", "슬라이더를 움직이거나 양옆의 − / + 를 눌러 분배하세요. 어떻게 나눌지 모르겠다면 ‘운명에 맡기기’를 누르세요."],
+"想先看看前面發生了什麼，可以按右上角「先看紀錄」，看完再按「回到選擇」。": ["Want to see what happened earlier first? Tap “Check the log” at the top right, then tap “Back to the choice” when you're done.", "前に何があったか確かめたいときは、右上の「記録を見る」を押して、見終わったら「選択に戻る」を押そう。", "앞에서 무슨 일이 있었는지 먼저 보고 싶다면 오른쪽 위의 ‘기록 먼저 보기’를 누르고, 다 보면 ‘선택으로 돌아가기’를 누르세요."],
+"按「過一年」或點紀錄往下過；「自動」會一直過到要你選擇才停。句子後面的綠字、紅字是這一句讓數值變了多少。": ["Tap “Next year” or the log to move on. “Auto” keeps going until you have a choice to make. The green and red text after each line shows how that line changed your stats.", "「一年進める」か記録をタップして進もう。「オート」は選択が出るまで進み続ける。文のあとの緑と赤の文字は、その出来事で能力がどれだけ変わったかだよ。", "‘1년 보내기’나 기록을 눌러 진행하세요. ‘자동’은 선택할 일이 생길 때까지 계속 진행돼요. 문장 뒤의 초록색·빨간색 글자는 그 일로 능력치가 얼마나 바뀌었는지 보여줘요."]
+}
