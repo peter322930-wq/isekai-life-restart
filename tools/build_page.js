@@ -5,8 +5,8 @@
 const fs = require('fs'), path = require('path');
 const out = process.argv[2];
 if (!out) { console.error('用法：node tools\\build_page.js <輸出資料夾>'); process.exit(1); }
-const V = 25;                   // 遊戲 JS 的版本：改了 engine／data／ui 就加一
-const I18N_V = 48, BAR_V = 11, SHARE_V = 6;   // 跟其他作品頁用同一個版本
+const V = 27;                   // 遊戲 JS 的版本：改了 engine／data／ui 就加一
+const I18N_V = 48, BAR_V = 12, SHARE_V = 6;   // 跟其他作品頁用同一個版本
 const game = path.join(__dirname, '..', 'game');
 const proto = fs.readFileSync(path.join(game, 'index.html'), 'utf8');
 let css = proto.slice(proto.indexOf('<style>') + 7, proto.indexOf('</style>')).trim();

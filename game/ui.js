@@ -261,7 +261,10 @@
   // ---------- 死法圖鑑 ----------
   function codex() {
     const seenD = new Set(profile.deaths || []), seenO = new Set(profile.origins || []);
-    const item = (x, seen) => h('div', null, seen ? h('b', null, x.name) : h('b', { class: 'no' }, t('？？？')), seen ? h('br') : null, seen ? plain(x.text) : null);
+    // 12-26 沒收集的職業專屬死法給提示（條件寫 JOB?[職業] 的），玩家才知道要往哪個職業玩
+    const hintOf = x => { const m = /JOBS?\?\[(\w+)\]/.exec(x.if || ''); return m ? t('提示：{0}的專屬死法', m[1] === 'none' ? t('一輩子的平民') : jobName(m[1])) : ''; };
+    const item = (x, seen) => h('div', null, seen ? h('b', null, x.name) : h('b', { class: 'no' }, t('？？？')), seen ? h('br') : null, seen ? plain(x.text) : null,
+      !seen && hintOf(x) ? h('span', { class: 'dexhint' }, hintOf(x)) : null);
     show(h('section', { class: 'screen' }, h('h2', null, t('死法圖鑑')),
       h('p', { class: 'hint' }, t('異世界的死法 {0} / {1}，前世死因 {2} / {3}。遇過一次就會登記。', seenD.size, D.deaths.length, seenO.size, D.origins.length)),
       h('h2', null, t('在異世界')), h('div', { class: 'codex' }, ...D.deaths.map(x => item(x, seenD.has(x.id)))),

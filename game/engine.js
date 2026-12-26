@@ -30,6 +30,11 @@
     accMinAge: 12,    // 幾歲以後才會意外死亡
     accBase: 0.007,   // 每年意外死亡的基本機率
     accOldAge: 40, accOldMul: 1.7, // 幾歲以後意外機率變高、變幾倍
+    dexNew: 12, dexEv: 1.8, dexJob: 2,
+    // 12-26 主人：稀有職業（第 2、3 層）要隨著玩的輩子數越來越容易遇到。從沒當過的稀有職業才有保底：
+    //   保底程度 p＝(轉生次數 − pityFrom) ÷ pityFull，夾在 0～1；轉職事件權重 ×(1＋pityW×p)、數值門檻放寬 pitySlack×p 點、
+    //   缺的前置職業（例如聖騎士缺治療師）的轉職事件 ×(1＋pityPath×p)；p≥0.5 時這個稀有職業可以多佔一次轉職額度。當過一次就不再有保底。
+    pityFrom: 8, pityFull: 90, pityW: 4, pitySlack: 12, pityPath: 3, // 12-26 朋友嫌死法一直重複：圖鑑還沒收集的死法權重 ×5；會直接導向沒收集死法的事件 ×2.5（只改「選哪個」，不改死亡機率）
     gradeW: [60, 28, 10, 2], // 詞條稀有度的抽取權重
   };
 
@@ -51,14 +56,14 @@
     if (raw[0] === '[') return raw.slice(1, -1).split(',').map(x => x.trim()).filter(Boolean).map(one);
     return one(raw);
   }
-  function test(v, op, x) {
+  function test(v, op, x, sl = 0) {
     if (op === '?' || op === '!') {
       const list = Array.isArray(x) ? x : [x];
       const hit = v instanceof Set ? list.some(i => v.has(i)) : list.includes(v);
       return op === '?' ? hit : !hit;
     }
     switch (op) {
-      case '>': return v > x; case '<': return v < x; case '>=': return v >= x; case '<=': return v <= x;
+      case '>': return v + sl > x; case '<': return v - sl < x; case '>=': return v + sl >= x; case '<=': return v - sl <= x;   // sl＝保底放寬（只有稀有職業的轉職條件會用到，見 RULES.pity*）
       case '=': return v === x; default: return v !== x;
     }
   }
@@ -76,7 +81,7 @@
       const name = eat(), op = eat(), raw = eat();
       if (!/^[A-Z]+$/.test(name || '') || !OPS.has(op) || raw === undefined) throw new Error('條件式寫錯：' + src);
       const val = parseVal(raw);
-      return g => test(g(name), op, val);
+      return g => test(g(name), op, val, g.slack || 0);
     }
     const fn = expr();
     if (p !== tk.length) throw new Error('條件式後面多了東西：' + src);
@@ -87,10 +92,15 @@
   // ---------- 引擎 ----------
   function create(data) {
     const ev = new Map(), deaths = new Map(), traits = new Map(), jobs = new Map();
+    const jobDeaths = {};   // 職業 → 它的專屬死法（條件寫 JOB?[職業] 或 JOBS?[職業] 的）
+    for (const d of data.deaths) { const m = /JOBS?\?\[(\w+)\]/.exec(d.if || ''); if (m) (jobDeaths[m[1]] = jobDeaths[m[1]] || []).push(d.id); }
     const pool = [], byKind = { nat: [], acc: [], br: [], force: [] }, traitPool = {};
 
     const worlds = new Map(); for (const w of data.world || []) worlds.set(w.id, w);
     for (const j of data.jobs) jobs.set(j.id, j);
+    const rareOf = e => e.job && (jobs.get(e.job).tier || 1) >= 2;
+    const rarePre = {};   // 稀有職業 → 它的轉職條件裡要求的前置職業組（JOBS?[a,b] 一組一組）
+    for (const e of data.events) if (e.job && e.if && (jobs.get(e.job) || {}).tier >= 2) for (const m of String(e.if).matchAll(/JOBS\?\[([\w,]+)\]/g)) (rarePre[e.job] = rarePre[e.job] || []).push(m[1].split(','));
     for (const t of data.traits) { if (traits.has(t.id)) throw new Error('詞條編號重複 ' + t.id); traits.set(t.id, t); (traitPool[t.pool] = traitPool[t.pool] || []).push(t); }
     for (const d of data.deaths) {
       if (deaths.has(d.id)) throw new Error('死法編號重複 ' + d.id);
@@ -214,13 +224,22 @@
       const recent = new Map();
       (profile.recent || []).forEach((ids, i, all) => { const f = [0.25, 0.45, 0.7][all.length - 1 - i] || 1; ids.forEach(id => recent.set(id, Math.min(recent.get(id) || 1, f))); });
       const qOff = Math.floor(rand() * 97);
+      // 圖鑑：已經收集過的死法（沒收集過的比較容易出現，見 RULES.dexNew／dexEv）
+      const dexSeen = new Set(profile.deaths || []);
+      const jobNewDeath = j => (jobDeaths[j] || []).some(id => !dexSeen.has(id));   // 轉職事件：那個職業還有沒收集的專屬死法 → ×dexJob
+      const newDeathEv = e => (e.branch || []).some(b => deaths.has(b[1]) && !dexSeen.has(b[1])) || (e.choose || []).some(c => deaths.has(c[1]) && !dexSeen.has(c[1]));
       // 文字裡的 {home} {all} {chief} {town} 依出生地換說法（鄉下／城裡）
       // {pjob} {page} {pdeath}＝上一輩子的職業、享年、死法名稱（名稱從資料拿，所以會跟著語言走）
       const pv = prevOf(profile), dyn = pv ? { pjob: jobs.get(pv.job).name, page: pv.age, pdeath: deaths.get(pv.death).name } : {};
       const fmt = x => String(x).replace(/\{(\w+)\}/g, (m, k) => { if (k in dyn) return dyn[k]; const v = (data.vars || {})[k]; return v ? (v[s.place] || v.village) : m; });
       let out = null;
       const inAge = x => s.age >= (x.age ? x.age[0] : 0) && s.age <= (x.age ? x.age[1] : 999);
-      const condOk = x => (!x._if || x._if(get)) && !(x._not && x._not(get));
+      const condOk = (x, sl) => (!x._if || x._if(sl ? Object.assign(k => get(k), { slack: sl }) : get)) && !(x._not && x._not(get));
+      // 稀有職業保底（RULES.pity*）：這個存檔玩越多輩子、還沒當過的稀有職業越容易遇到
+      const everJobs = new Set(profile.jobs || []);
+      const pity = Math.max(0, Math.min(1, ((profile.times || 0) - RULES.pityFrom) / RULES.pityFull));
+      const pityOf = e => (pity && rareOf(e) && !everJobs.has(e.job) ? pity : 0);
+      const onPath = e => pity && e.job && Object.keys(rarePre).some(r => !everJobs.has(r) && !s.jobs.has(r) && rarePre[r].some(g => g.some(j => s.jobs.has(j))) && rarePre[r].some(g => !g.some(j => s.jobs.has(j)) && g.includes(e.job)));
       const maxJobs = () => 1 + Math.floor(s.v.POT / RULES.jobPot);
       const reqOk = (req, extra) => { if (!req) return true; const bonus = Math.floor(s.v.POT / 5) - (extra || 0); for (const k in req) if (s.v[k] + bonus < req[k]) return false; return true; };
 
@@ -233,7 +252,7 @@
         out.lines.push({ t: 'death', id: d.id, name: d.name, text: s.death.text, grade: d.grade || 0 });
       }
       function pickDeath() {
-        const ok = d => inAge(d) && condOk(d), w = d => d.w || 1;
+        const ok = d => inAge(d) && condOk(d), w = d => (d.w || 1) * (dexSeen.has(d.id) ? 1 : RULES.dexNew);
         let c = byKind.force.filter(ok);
         if (c.length) return wpick(c, w, rand);
         if (s.age >= s.v.LSP) return wpick(byKind.nat.filter(ok), w, rand);
@@ -256,9 +275,10 @@
         if (e.choose && !e.old && s.choiceN >= RULES.choiceMax) return false; // old＝晚年的重大選擇，不佔額度
         if (e.job) {
           if (s.job === e.job || s.jobs.has(e.job)) return false;
-          if (!e.free && ((!e.fuse && s.jobN >= maxJobs()) || s.age - s.jobAge < RULES.jobGap)) return false; // fuse＝複合職業：把已經會的兩行合起來，不佔轉職次數（間隔照算）
+          if (!e.free && ((!e.fuse && s.jobN >= maxJobs() + (pityOf(e) >= 0.5 || (pity >= 0.5 && onPath(e)) ? 1 : 0)) || s.age - s.jobAge < RULES.jobGap)) return false; // fuse＝複合職業：把已經會的兩行合起來，不佔轉職次數（間隔照算）
         }
-        return reqOk(e.req, e.job && s.jobN > 0 && (e.side || (jobs.get(e.job).tier || 1) === 1) ? RULES.jobSide : 0) && condOk(e);
+        const sl = Math.round(Math.max(pityOf(e), onPath(e) ? pity : 0) * RULES.pitySlack);   // 缺的前置職業也放寬（含同層互轉的 +8）
+        return reqOk(e.req, (e.job && s.jobN > 0 && (e.side || (jobs.get(e.job).tier || 1) === 1) ? RULES.jobSide : 0) - sl) && condOk(e, sl);
       }
       function pickEvent() {
         let c = pool.filter(eligible);
@@ -266,7 +286,7 @@
         const top = Math.max.apply(null, c.map(e => e.prio || 0));
         c = c.filter(e => (e.prio || 0) === top);
         if (c.length > 1) c = c.filter(e => e.id !== s.last);
-        return wpick(c, e => (e.w || 1) / (1 + (s.cnt[e.id] || 0) * 2) * (e.job ? 1 : (recent.get(e.id) || 1)), rand);
+        return wpick(c, e => (e.w || 1) / (1 + (s.cnt[e.id] || 0) * 2) * (e.job ? 1 : (recent.get(e.id) || 1)) * (newDeathEv(e) ? RULES.dexEv : 1) * (e.job && jobNewDeath(e.job) ? RULES.dexJob : 1) * (1 + pityOf(e) * RULES.pityW) * (onPath(e) ? 1 + pity * RULES.pityPath : 1), rand);
       }
       function gain(t) { const b = snap(); s.trt.add(t.id); apply(s, t.eff); return { t: 'trait', id: t.id, name: t.name, text: t.desc, grade: t.grade || 0, d: diff(b) }; }
       function changeJob(id) {
