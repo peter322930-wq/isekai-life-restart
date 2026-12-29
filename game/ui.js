@@ -60,13 +60,24 @@
       list.replaceChildren.apply(list, draw.map(t => traitCard(t, picked.has(t.id), () => { if (picked.has(t.id)) picked.delete(t.id); else if (picked.size < need) picked.add(t.id); paint(); })));
       go.disabled = picked.size !== need; go.textContent = picked.size === need ? t('選好了') : t('還要選 {0} 個', need - picked.size);
     };
-    go.addEventListener('click', () => allocate(Array.from(picked)));
+    go.addEventListener('click', () => pickWish(Array.from(picked)));
     paint();
     show(h('section', { class: 'screen' }, h('h2', null, t('女神讓你挑 {0} 個詞條', need)), h('p', { class: 'hint' }, t('這是開局的通用詞條。之後每次轉職，還能再挑一個那個職業專屬的。')), list, h('div', { class: 'push stack' }, go)));
   }
 
+  // ---------- 開局心願（12-27）：點一下就決定；也可以不選 ----------
+  function pickWish(traits) {
+    const rec = profile.wishes || {};
+    const card = w => { const r = rec[w.id]; return h('button', { class: 'trait g1', onclick: () => allocate(traits, w.id) }, h('b', null, w.name), h('span', null, w.desc),
+      r ? h('span', { class: 'wrec' }, t('許過 {0} 次，達成 {1} 次', r.n, r.ok)) : null); };
+    show(h('section', { class: 'screen' }, h('h2', null, t('這一輩子，你最想要什麼？')),
+      h('p', { class: 'hint' }, t('選了之後，跟心願有關的事比較容易發生。這輩子結束時，女神會告訴你達成了沒有。')),
+      h('div', { class: 'traits' }, ...(D.wishes || []).map(card)),
+      h('div', { class: 'push stack' }, h('button', { class: 'ghost', onclick: () => allocate(traits, null) }, t('隨便啦，活著就好')))));
+  }
+
   // ---------- 分配點數 ----------
-  function allocate(traits) {
+  function allocate(traits, wish) {
     const a = {}; E.ALLOC.forEach(k => (a[k] = 0));
     const used = () => E.ALLOC.reduce((n, k) => n + a[k], 0);
     const leftB = h('b', null, R.points), go = h('button', { class: 'primary' }, t('開始這一輩子')), rows = {}, leftT = ((LANG && LANG['還剩 {0} 點']) || '還剩 {0} 點').split('{0}');   // 中間要插一個會變的數字，所以拿原樣的句子自己切
@@ -82,7 +93,7 @@
       rows[k] = { i, o }; grid.append(h('div', { class: 'arow' }, h('span', null, D.stats[k]), minus, i, plus, o));
     });
     const random = () => { E.ALLOC.forEach(k => (a[k] = 0)); let l = R.points; while (l > 0) { const k = E.ALLOC[Math.floor(Math.random() * E.ALLOC.length)]; if (a[k] < R.cap) { a[k]++; l--; } } paint(); };
-    go.addEventListener('click', () => play(a, traits));
+    go.addEventListener('click', () => play(a, traits, wish));
     paint();
     show(h('section', { class: 'screen' }, h('h2', null, t('分配你的天生資質')),
       h('p', { class: 'left' }, leftT[0], leftB, leftT[1] || ''), h('p', { class: 'hint' }, t('每項最多 {0} 點。信仰、善惡、精神狀態、聲望、壽命不能分配，只會在這一輩子裡變動。', R.cap)),
@@ -92,8 +103,8 @@
   }
 
   // ---------- 人生 ----------
-  function play(alloc, traits) {
-    life = eng.start({ alloc, traits, profile }); moments = [];
+  function play(alloc, traits, wish) {
+    life = eng.start({ alloc, traits, profile, wish: wish || null }); moments = [];
     const s = life.state, prev = {};
     const ageB = h('b', null, t('出生前')), badges = h('span', { class: 'badges' }), stats = h('div', { class: 'stats' }), cells = {};
     SHOWN.forEach(k => { const b = h('b', null, s.v[k]), c = h('div', null, h('span', null, D.stats[k]), b); cells[k] = { c, b }; prev[k] = s.v[k]; stats.append(c); });
@@ -110,6 +121,7 @@
       const g = l.grade ? ' g' + l.grade : '';
       if (l.t === 'origin') return h('p', { class: g }, h('span', { class: 'tag' }, t('前世')), l.text);
       if (l.t === 'trait') return h('p', { class: g }, h('span', { class: 'tag' }, t('詞條')), t('{0}：{1}', l.name, l.text)); // 詞條說明本來就寫了數值，不再標
+      if (l.t === 'wish') return h('p', { class: 'g1' }, h('span', { class: 'tag' }, t('心願')), t('{0}：{1}', l.name, l.text));
       if (l.t === 'job') return h('p', { class: 'g1' }, h('span', { class: 'tag' }, t('轉職')), t('你成為了{0}。', l.name));
       if (l.t === 'world') return h('p', { class: 'world' }, (l.over ? t('【落幕】') : t('【世界大事】')) + l.text, dv(l));
       if (l.t === 'death') return h('p', { class: 'death' }, h('b', null, l.name), l.text);
@@ -164,12 +176,15 @@
   }
 
   // ---------- 總結 ----------
+  const WRES = () => [t('沒達成'), t('差一點'), t('達成')];
   function summary() {
     const m = life.summary(), d = m.death, p = m.scoreParts;
     profile = eng.finish(profile, life); save(profile);
     const top = E.ALLOC.map(k => [k, m.hi[k]]).sort((a, b) => b[1] - a[1]).slice(0, 4).map(x => D.stats[x[0]] + ' ' + x[1]).join(t('、'));
     show(h('section', { class: 'screen' },
-      h('div', { class: 'verdict' }, h('small', null, t('享年 {0} 歲', m.age)), h('b', null, d.name, m.newDeath ? h('span', { class: 'new' }, t('新死法')) : null), h('p', null, d.text)),
+      h('div', { class: 'verdict' }, h('small', null, t('享年 {0} 歲', m.age)), h('b', null, d.name, m.newDeath ? h('span', { class: 'new' }, t('新死法')) : null), h('p', null, d.text),
+        m.title ? h('p', { class: 'epitaph' }, h('small', null, t('墓誌銘')), h('br'), t('「{0}」', m.title)) : null),
+      m.wish ? h('div', { class: 'wishres r' + m.wish.res }, h('b', null, t('心願：{0}', m.wish.name), h('span', { class: 'wtag' }, WRES()[m.wish.res])), h('p', null, m.wish.text)) : null,
       h('dl', null,
         h('dt', null, t('前世死因')), h('dd', null, m.origin.name, m.newOrigin ? h('span', { class: 'new' }, t('新')) : null),
         h('dt', null, t('職業經歷')), h('dd', null, m.jobs.length ? m.jobs.map(jobName).join(' → ') : t('一輩子的平民')),
@@ -212,7 +227,9 @@
     y = 96; text(t('異世界人生重開模擬器'), 30, { sans: true, bold: true, c: '#a8322a' }); y += 26;
     text(t('享年 {0} 歲', m.age), 36, { c: '#7d6c56' }); y += 8;
     text(m.death.name, 76, { bold: true, lh: 1.3 }); y += 10;
-    text(m.death.text, 38, { lh: 1.65 }); y += 34;
+    text(m.death.text, 38, { lh: 1.65 }); y += 14;
+    if (m.title) { text(t('「{0}」', m.title), 40, { bold: true, c: '#a8322a', lh: 1.4 }); }
+    y += 20;
     ops.push({ k: 'l', y }); y += 44;
     const row = (label, val) => { // 標籤太長（外語）就自己一行、值放下一行
       x.font = '26px ' + SANS; const lw = x.measureText(label).width, ls = lw > 210 ? Math.floor(26 * 210 / lw) : 26, long = ls < 19, y0 = y; // 稍長就縮字，太長才換行
@@ -223,6 +240,7 @@
     row(t('前世死因'), m.origin.name);
     row(t('職業經歷'), m.jobs.length ? m.jobs.map(jobName).join(' → ') : t('一輩子的平民'));
     row(t('最強的幾項'), top);
+    if (m.wish) row(t('心願'), m.wish.name + t('（{0}）', WRES()[m.wish.res]));
     row(t('總評'), String(m.score));
     const best = moments.slice().sort((a, b) => a.w - b.w || b.grade - a.grade || a.age - b.age).slice(0, 3).sort((a, b) => a.age - b.age);
     if (best.length) {
@@ -269,6 +287,8 @@
       h('p', { class: 'hint' }, t('異世界的死法 {0} / {1}，前世死因 {2} / {3}。遇過一次就會登記。', seenD.size, D.deaths.length, seenO.size, D.origins.length)),
       h('h2', null, t('在異世界')), h('div', { class: 'codex' }, ...D.deaths.map(x => item(x, seenD.has(x.id)))),
       h('h2', null, t('前世')), h('div', { class: 'codex' }, ...D.origins.map(x => item(x, seenO.has(x.id)))),
+      D.wishes ? h('h2', null, t('心願')) : null,
+      D.wishes ? h('div', { class: 'codex' }, ...D.wishes.map(w => { const r = (profile.wishes || {})[w.id]; return h('div', null, h('b', { class: r && r.ok ? '' : 'no' }, w.name), h('br'), r ? t('許過 {0} 次，達成 {1} 次', r.n, r.ok) : t('還沒許過這個心願')); })) : null,
       h('div', { class: 'stack push' }, h('button', { class: 'primary', onclick: home }, t('回去')))), true);
   }
 

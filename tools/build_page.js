@@ -5,8 +5,8 @@
 const fs = require('fs'), path = require('path');
 const out = process.argv[2];
 if (!out) { console.error('用法：node tools\\build_page.js <輸出資料夾>'); process.exit(1); }
-const V = 27;                   // 遊戲 JS 的版本：改了 engine／data／ui 就加一
-const I18N_V = 48, BAR_V = 12, SHARE_V = 6;   // 跟其他作品頁用同一個版本
+const V = 28;                  // 遊戲 JS 的版本：改了 engine／data／ui 就加一
+const I18N_V = 60, BAR_V = 12, SHARE_V = 6;   // 跟其他作品頁用同一個版本
 const game = path.join(__dirname, '..', 'game');
 const proto = fs.readFileSync(path.join(game, 'index.html'), 'utf8');
 let css = proto.slice(proto.indexOf('<style>') + 7, proto.indexOf('</style>')).trim();
@@ -40,24 +40,24 @@ const html = `<!doctype html>
 <meta charset="utf-8">
 <script>if(location.hostname==="wujiegames.com"&&location.pathname.indexOf("/intro/ideas/works/isekai")===0)location.replace("/isekai/"+location.search+location.hash)</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>${title}｜無界創業工作室</title>
+<title>${title}｜無界創意工作室</title>
 <meta name="description" content="${desc}">
 <meta name="theme-color" content="#0c0a08">
 <link rel="canonical" href="https://wujiegames.com/isekai/">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="無界創業工作室">
+<meta property="og:site_name" content="無界創意工作室">
 <meta property="og:locale" content="zh_TW">
 <meta property="og:url" content="https://wujiegames.com/isekai/">
-<meta property="og:title" content="${title}｜無界創業工作室">
+<meta property="og:title" content="${title}｜無界創意工作室">
 <meta property="og:description" content="${short}">
-<meta property="og:image" content="https://wujiegames.com/intro/ideas/og/isekai.png?v=3">
+<meta property="og:image" content="https://wujiegames.com/intro/ideas/og/isekai.png?v=5">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="${title}｜無界創業工作室">
+<meta property="og:image:alt" content="${title}｜無界創意工作室">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="${title}｜無界創業工作室">
+<meta name="twitter:title" content="${title}｜無界創意工作室">
 <meta name="twitter:description" content="${short}">
-<meta name="twitter:image" content="https://wujiegames.com/intro/ideas/og/isekai.png?v=3">
+<meta name="twitter:image" content="https://wujiegames.com/intro/ideas/og/isekai.png?v=5">
 <script src="/intro/ideas/i18n.js?v=${I18N_V}" data-pack="isekai"></script>
 <link rel="icon" href="/intro/ideas/icon/favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="/intro/ideas/icon/favicon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/intro/ideas/icon/apple-touch-icon.png">
 <style>
@@ -66,14 +66,14 @@ ${css}
 </head>
 <body data-share-name="${title}">
 <header class="hd"><div data-langbox></div>
-  <div class="hd-tag"><a href="/intro/ideas/">無界創業工作室</a> · 小遊戲</div>
+  <div class="hd-tag"><a href="/intro/ideas/">無界創意工作室</a> · 小遊戲</div>
   <p class="hd-note" id="zhonly" hidden>遊戲內文還在翻譯中，還沒翻好的部分會先顯示繁體中文。</p>
 </header>
 
 
 <main id="app" translate="no"></main>
 
-<footer>這個小遊戲全部在你的瀏覽器裡跑，紀錄只存在你自己的裝置上，不會上傳。<p>遊戲架構參考 <a href="https://github.com/VickScarlet/remake" target="_blank" rel="noopener">VickScarlet/remake</a>（MIT）；事件、死法、詞條都是自己寫的。</p><p><a href="/intro/ideas/">← 回無界創業工作室・創意廣場</a></p></footer>
+<footer>這個小遊戲全部在你的瀏覽器裡跑，紀錄只存在你自己的裝置上，不會上傳。<p>遊戲架構參考 <a href="https://github.com/VickScarlet/remake" target="_blank" rel="noopener">VickScarlet/remake</a>（MIT）；事件、死法、詞條都是自己寫的。</p><p><a href="/intro/ideas/">← 回無界創意工作室・創意廣場</a></p></footer>
 
 <script src="engine.js?v=${V}"></script>
 <script src="data.js?v=${V}"></script>

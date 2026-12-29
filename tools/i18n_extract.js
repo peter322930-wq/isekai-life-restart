@@ -22,6 +22,8 @@ D.origins.forEach((o) => { add('origins', o.name); add('origins', o.text); });
 D.traits.forEach((t) => { add('traits', t.name); add('traits', t.desc); });
 D.deaths.forEach((d) => { add('deaths', d.name); add('deaths', d.text); });
 (D.quiet || []).forEach((q) => add('quiet', q));
+(D.wishes || []).forEach((w) => { add('wishes', w.name); add('wishes', w.desc); (w.say || []).flat().forEach((s) => add('wishes', s)); });
+(D.epitaphs || []).forEach((x) => add('wishes', x.t));
 function ev(e, g) {
   if (!e || typeof e !== 'object') return;
   texts(g, e.text);

@@ -284,7 +284,7 @@
 
     // 成年：通用
     { id: 'g_marry', age: [18, 45], w: 6, if: 'EVT?[g_date]', text: '你結婚了。證婚的神官喝醉，把誓詞唸成了驅魔文。', eff: { SAN: 5 }, grade: 1 },
-    { id: 'g_child', age: [20, 45], w: 2, if: 'EVT?[g_marry]', text: '你有了孩子。孩子第一個學會的詞是「不要」。', eff: { SAN: 3, MNY: -1 } },
+    { id: 'g_child', age: [20, 45], w: 5, if: 'EVT?[g_marry]', text: '你有了孩子。孩子第一個學會的詞是「不要」。', eff: { SAN: 3, MNY: -1 } },
     { id: 'g_tax', age: [18, 65], w: 2, text: '王國加稅。', branch: [
       ['MNY>=14', { text: '你繳得出來，只是心很痛。', eff: { MNY: -2 } }],
       ['', { text: '你繳不出來，被派去修城牆。', eff: { STR: 1, SAN: -2 } }]] },
@@ -460,7 +460,7 @@
   events.push(
     // ---- 相識 → 交往 → 結婚（g_marry 現在要先走過這兩步）----
     { id: 'g_meet', age: [16, 36], w: 3, text: '你在市場跟人搶最後一顆高麗菜。你們吵了一架，約好明天再吵。' },
-    { id: 'g_date', age: [17, 40], w: 6, if: 'EVT?[g_meet]', text: '你們已經連續吵了一年。旁邊的人說，這個叫交往。', eff: { SAN: 3 } },
+    { id: 'g_date', age: [17, 40], w: 6, if: 'EVT?[g_meet]|TAG?[met]', text: '你們已經連續吵了一年。旁邊的人說，這個叫交往。', eff: { SAN: 3 } },
 
     // ---- 重大選擇（choose：[[按鈕上的字, 結果事件], …]；一輩子最多 4 次）----
     { id: 'ch_book', age: [15, 32], w: 1.5, grade: 2, text: '你在地下城深處撿到一本會說話的魔導書。它說可以給你力量，條件之後再談。', choose: [

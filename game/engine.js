@@ -124,6 +124,14 @@
     }
     for (const e of data.events) addEvent(e, false);
 
+    // 12-27 開局心願：wish.boost＝{ stat, w（效果會讓那項變多的事件 ×w）, ids, idw（指定事件 ×idw）, rare（稀有職業轉職 ×）, acc（意外機率 ×）, dgr（稀有度 2 以上的死法 ×） }
+    const wishes = new Map();
+    for (const w of data.wishes || []) { w._ok = compile(w.ok); w._near = compile(w.near); w._ids = new Set((w.boost && w.boost.ids) || []); wishes.set(w.id, w); }
+    for (const x of data.epitaphs || []) x._if = compile(x.if);
+    const posOf = (e, d) => { const out = new Set(); if (!e || d > 8) return out; for (const k in e.eff || {}) if (e.eff[k] > 0) out.add(k);
+      for (const b of (e.branch || []).concat(e.choose || [])) if (ev.has(b[1])) posOf(ev.get(b[1]), d + 1).forEach(k => out.add(k)); return out; };
+    for (const e of pool) e._pos = posOf(e, 0);
+
     function blankState() {
       const v = {}, hi = {}, lo = {};
       for (const k of ALLOC.concat(INNER)) { v[k] = 0; hi[k] = 0; lo[k] = 0; }
@@ -146,6 +154,10 @@
           case 'PPAST': return pv ? s.age - pv.age : -999;                                      // 這輩子比上一輩子多活了幾年（還沒超過是負的）
           case 'PSAME': return pv && s.job !== 'none' && pv.jobs.includes(s.job) ? 1 : 0;      // 現在的職業上一輩子也當過
           case 'RND': return Math.floor((rand || Math.random)() * 100); // 每次讀都重新擲 0～99
+          // 心願與結算：WSH 這輩子的心願、WOK 心願結果（2 達成／1 差一點／0 沒有／−1 沒選）、DGR 死法稀有度、DNEW 是不是圖鑑新死法、DK 死法種類
+          case 'WSH': return s.wish ? s.wish.id : ''; case 'WOK': return s.wres === undefined ? -1 : s.wres;
+          case 'DGR': return s.death ? s.death.grade : 0; case 'DK': return s.death ? s.death.kind : '';
+          case 'DNEW': return s.death && !(profile && profile.deaths || []).includes(s.death.id) ? 1 : 0;
         }
         if (k.length === 4 && (k[0] === 'H' || k[0] === 'L') && k.slice(1) in s.v) return (k[0] === 'H' ? s.hi : s.lo)[k.slice(1)];
         throw new Error('條件式用了不認得的變數 ' + k);
@@ -196,11 +208,15 @@
       const picked = (o.traits || []).map(id => traits.get(id));
       if (picked.length > RULES.pick || picked.some(t => !t || t.pool !== 'common')) throw new Error('開局詞條不對');
       s.v.SAN = RULES.san0;
+      if (o.wish && !wishes.has(o.wish)) throw new Error('沒有這個心願 ' + o.wish);
+      s.wish = o.wish ? wishes.get(o.wish) : null;
+      const wb = (s.wish && s.wish.boost) || {};
       const opening = [];
       s.origin = wpick(data.origins, x => x.w || 1, rand);
       opening.push({ t: 'origin', id: s.origin.id, name: s.origin.name, text: s.origin.text, grade: s.origin.grade || 0 });
       apply(s, s.origin.eff);
       for (const t of picked) { s.trt.add(t.id); apply(s, t.eff); opening.push({ t: 'trait', id: t.id, name: t.name, text: t.desc, grade: t.grade || 0 }); }
+      if (s.wish) opening.push({ t: 'wish', id: s.wish.id, name: s.wish.name, text: s.wish.desc, grade: 1 });
       s.v.LSP += RULES.lspBase + s.v.HLT + Math.round((rand() * 2 - 1) * RULES.lspRand);
       for (const k in s.v) { s.hi[k] = s.v[k]; s.lo[k] = s.v[k]; }
 
@@ -250,9 +266,14 @@
         s.ended = true; s.pending = null; out.choice = null; out.ended = true;
         s.death = { id: d.id, name: d.name, text: fmt(d.text), kind: d.kind, age: s.age, grade: d.grade || 0 };
         out.lines.push({ t: 'death', id: d.id, name: d.name, text: s.death.text, grade: d.grade || 0 });
+        // 心願判語＋墓誌銘稱號：死的那一刻算一次就固定（summary 會被叫好幾次）
+        const one = a => a[Math.floor(rand() * a.length)];
+        if (s.wish) { const w = s.wish; s.wres = w._ok(get) ? 2 : w._near && w._near(get) ? 1 : 0; s.death.wish = { id: w.id, name: w.name, res: s.wres, text: fmt(one(w.say[s.wres])) }; }
+        const eps = (data.epitaphs || []).filter(x => !x._if || x._if(get));
+        if (eps.length) { const top = Math.max.apply(null, eps.map(x => x.p || 0)); s.death.title = fmt(one(eps.filter(x => (x.p || 0) === top)).t.replace('{job}', jobs.get(s.job).name)); }
       }
       function pickDeath() {
-        const ok = d => inAge(d) && condOk(d), w = d => (d.w || 1) * (dexSeen.has(d.id) ? 1 : RULES.dexNew);
+        const ok = d => inAge(d) && condOk(d), w = d => (d.w || 1) * (dexSeen.has(d.id) ? 1 : RULES.dexNew) * (wb.dgr && (d.grade || 0) >= 2 ? wb.dgr : 1);
         let c = byKind.force.filter(ok);
         if (c.length) return wpick(c, w, rand);
         if (s.age >= s.v.LSP) return wpick(byKind.nat.filter(ok), w, rand);
@@ -260,7 +281,7 @@
           const luk = s.v.LUK;
           const mul = luk < 10 ? 1 + (10 - luk) * 0.05 : Math.max(0.5, 1 - (luk - 10) * 0.025);
           let wm = 1; s.wld.forEach(id => { wm *= worlds.get(id).danger || 1; });
-          if (rand() < RULES.accBase * mul * wm * (s.age >= RULES.accOldAge ? RULES.accOldMul : 1)) { c = byKind.acc.filter(ok); if (c.length) return wpick(c, w, rand); }
+          if (rand() < RULES.accBase * mul * wm * (wb.acc || 1) * (s.age >= RULES.accOldAge ? RULES.accOldMul : 1)) { c = byKind.acc.filter(ok); if (c.length) return wpick(c, w, rand); }
         }
         return null;
       }
@@ -286,7 +307,16 @@
         const top = Math.max.apply(null, c.map(e => e.prio || 0));
         c = c.filter(e => (e.prio || 0) === top);
         if (c.length > 1) c = c.filter(e => e.id !== s.last);
-        return wpick(c, e => (e.w || 1) / (1 + (s.cnt[e.id] || 0) * 2) * (e.job ? 1 : (recent.get(e.id) || 1)) * (newDeathEv(e) ? RULES.dexEv : 1) * (e.job && jobNewDeath(e.job) ? RULES.dexJob : 1) * (1 + pityOf(e) * RULES.pityW) * (onPath(e) ? 1 + pity * RULES.pityPath : 1), rand);
+        return wpick(c, e => (e.w || 1) / (1 + (s.cnt[e.id] || 0) * 2) * (e.job ? 1 : (recent.get(e.id) || 1)) * (newDeathEv(e) ? RULES.dexEv : 1) * (e.job && jobNewDeath(e.job) ? RULES.dexJob : 1) * (1 + pityOf(e) * RULES.pityW) * (onPath(e) ? 1 + pity * RULES.pityPath : 1) * wishW(e), rand);
+      }
+      // 心願：相關事件比較容易出現（只改「選哪個」，不改死亡機率）
+      function wishW(e) {
+        if (!s.wish) return 1;
+        let m = 1;
+        if (wb.stat && e._pos && e._pos.has(wb.stat)) m *= wb.w || 1;
+        if (s.wish._ids.has(e.id)) m *= wb.idw || 1;
+        if (wb.rare && rareOf(e)) m *= wb.rare;
+        return m;
       }
       function gain(t) { const b = snap(); s.trt.add(t.id); apply(s, t.eff); return { t: 'trait', id: t.id, name: t.name, text: t.desc, grade: t.grade || 0, d: diff(b) }; }
       function changeJob(id) {
@@ -351,6 +381,7 @@
           hi: Object.assign({}, s.hi), lo: Object.assign({}, s.lo), now: Object.assign({}, s.v),
           score: sum + Math.floor(s.age / 2) + s.hi.REP, scoreParts: { stats: sum, age: Math.floor(s.age / 2), rep: s.hi.REP },
           newDeath: !!s.death && !seenD.has(s.death.id), newOrigin: !seenO.has(s.origin.id),
+          wish: s.death ? s.death.wish || null : null, title: s.death ? s.death.title || '' : '',
           codex: { deaths: [new Set([...seenD, s.death ? s.death.id : null].filter(Boolean)).size, data.deaths.length], origins: [new Set([...seenO, s.origin.id]).size, data.origins.length] },
         };
       }
@@ -366,6 +397,7 @@
         traits: u(p.traits, s.trt), jobs: u(p.jobs, s.jobs), events: u(p.events, Array.from(s.evt).filter(id => !/[#@]/.test(id))),
         best: Math.max(p.best || 0, life.summary().score),
         recent: (p.recent || []).concat([Array.from(s.evt).filter(id => !/[#@]/.test(id))]).slice(-3),
+        wishes: (() => { const o = Object.assign({}, p.wishes || {}); if (s.wish) { const r = o[s.wish.id] = Object.assign({ n: 0, ok: 0 }, o[s.wish.id]); r.n++; if (s.wres === 2) r.ok++; } return o; })(),
         prev: s.death ? { job: s.job, jobs: Array.from(s.jobs), age: s.age, death: s.death.id, score: life.summary().score, rep: s.hi.REP, krm: s.v.KRM, mny: s.v.MNY } : (p.prev || null),
       };
     }
@@ -409,6 +441,13 @@
         if (!pool.some(e => e.job === j.id)) bad.push('職業 ' + j.id + ' 沒有轉職事件');
       }
       if ((traitPool.common || []).length < RULES.pull) bad.push('通用詞條不到 ' + RULES.pull + ' 個');
+      for (const w of wishes.values()) {
+        for (const f of [w._ok, w._near]) if (f) try { f(g); } catch (e) { bad.push('心願 ' + w.id + '：' + e.message); }
+        if (!w.name || !w.desc || !w.say || [0, 1, 2].some(i => !(w.say[i] || []).length)) bad.push('心願 ' + w.id + ' 少了名字、說明或判語');
+        for (const id of w._ids) if (!ev.has(id)) bad.push('心願 ' + w.id + ' 加權的事件不存在 ' + id);
+      }
+      for (const x of data.epitaphs || []) { if (x._if) try { x._if(g); } catch (e) { bad.push('墓誌銘 ' + x.t + '：' + e.message); } if (!x.t) bad.push('墓誌銘少了文字'); }
+      if ((data.epitaphs || []).length && !data.epitaphs.some(x => !x.if)) bad.push('墓誌銘至少要有一個沒有條件的');
       return bad;
     }
 
