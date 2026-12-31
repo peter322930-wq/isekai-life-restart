@@ -5,8 +5,8 @@
 const fs = require('fs'), path = require('path');
 const out = process.argv[2];
 if (!out) { console.error('用法：node tools\\build_page.js <輸出資料夾>'); process.exit(1); }
-const V = 29;                  // 遊戲 JS 的版本：改了 engine／data／ui 就加一
-const I18N_V = 73, BAR_V = 18, SHARE_V = 7;   // 跟其他作品頁用同一個版本
+const V = 30;                  // 遊戲 JS 的版本：改了 engine／data／ui 就加一
+const I18N_V = 76, BAR_V = 19, SHARE_V = 7;   // 跟其他作品頁用同一個版本
 const game = path.join(__dirname, '..', 'game');
 const proto = fs.readFileSync(path.join(game, 'index.html'), 'utf8');
 let css = proto.slice(proto.indexOf('<style>') + 7, proto.indexOf('</style>')).trim();
@@ -24,7 +24,7 @@ body { display: block; min-height: 0; }
 .hd::after { content: ""; display: block; clear: both; }
 .hd-tag { font-family: var(--sans); font-size: 14px; color: #8f8a84; line-height: 34px; }
 .hd-tag a { color: #c79743; font-weight: 600; text-decoration: none; }
-.hd-tag a::before { content: ""; display: inline-block; width: 27px; height: 25px; margin-right: 7px; vertical-align: -6px; background: url(/intro/ideas/icon/mark.svg) center/contain no-repeat; }
+.hd-tag a:first-child::before { content: ""; display: inline-block; width: 27px; height: 25px; margin-right: 7px; vertical-align: -6px; background: url(/intro/ideas/icon/mark.svg) center/contain no-repeat; }
 .hd-note { clear: both; font-size: 13px; color: #b9b2a8; padding-bottom: 6px; }
 footer { width: auto; max-width: 560px; margin: 40px auto 0; padding: 20px 16px 32px; font-size: 13px; line-height: 1.7; color: #8f8a84; text-align: left; background: none; border: 0; border-top: 1px solid #2a2520; }
 footer a { color: #c79743; }
