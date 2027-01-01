@@ -374,12 +374,12 @@
     // ---- 家庭線（每個人都會遇到；選「平凡地幸福」的人更常遇到）----
     { id: 'fm_meet2', age: [16, 38], w: 2, if: 'EVT![g_meet]&TAG![met]', text: '你跟一個人同時撕下公會委託板上的同一張單。你們決定一起去，然後一起迷路了。', tag: ['met'] },
     { id: 'fm_meet3', age: [16, 40], w: 2, if: 'EVT![g_meet]&TAG![met]', text: '你救了一個掉進井裡的人。對方說要報答你，第二天又掉進去一次，說這樣才有理由再見面。', tag: ['met'] },
-    { id: 'fm_new', age: [19, 48], w: 4, if: 'EVT?[g_marry]', text: '新婚第一個月，你們為了誰倒垃圾擬了一份合約，寫得比王國憲法還長。', eff: { SAN: 2, INT: 1 } },
-    { id: 'fm_kid1', age: [24, 58], w: 4, if: 'EVT?[g_child]', text: '你的孩子把鄰居家的雞染成了藍色。你去道歉的時候，發現雞好像很喜歡。', eff: { SAN: 1 } },
-    { id: 'fm_kid2', age: [28, 62], w: 4, if: 'EVT?[g_child]', text: '孩子在學堂考了最後一名。你拿起考卷想教他，發現自己也不會。', eff: { SAN: -1 } },
+    { id: 'fm_new', age: [19, 48], w: 50, if: 'WED>=0&WED<=1', text: '新婚第一個月，你們為了誰倒垃圾擬了一份合約，寫得比王國憲法還長。', eff: { SAN: 2, INT: 1 } },
+    { id: 'fm_kid1', age: [24, 58], w: 4, if: 'KID>=3', text: '你的孩子把鄰居家的雞染成了藍色。你去道歉的時候，發現雞好像很喜歡。', eff: { SAN: 1 } },
+    { id: 'fm_kid2', age: [28, 62], w: 4, if: 'KID>=6', text: '孩子在學堂考了最後一名。你拿起考卷想教他，發現自己也不會。', eff: { SAN: -1 } },
     { id: 'fm_sick', age: [45, 90], w: 3, if: 'EVT?[g_marry]', text: '你的伴侶生了一場大病。你每天煮同一鍋湯，煮到病好了。伴侶說是被湯嚇好的。', eff: { KRM: 3, SAN: -2, WIL: 1 } },
-    { id: 'fm_gold', age: [68, 120], w: 5, if: 'EVT?[g_marry]&EVT?[g_meet]', text: '結婚五十年。你們終於承認，當年市場上搶的那顆高麗菜其實早就爛了。', eff: { SAN: 6 }, grade: 2 },
-    { id: 'fm_gold2', age: [68, 120], w: 5, if: 'EVT?[g_marry]&EVT![g_meet]', text: '結婚五十年。你們回到第一次見面的地方，那裡開了一間烤串店。你們點了兩串，跟當年一樣搶著不付錢。', eff: { SAN: 6 }, grade: 2 },
+    { id: 'fm_gold', age: [68, 120], w: 30, if: 'WED>=50&WED<=55&EVT?[g_meet]', text: '結婚五十年。你們終於承認，當年市場上搶的那顆高麗菜其實早就爛了。', eff: { SAN: 6 }, grade: 2 },
+    { id: 'fm_gold2', age: [68, 120], w: 30, if: 'WED>=50&WED<=55&EVT![g_meet]', text: '結婚五十年。你們回到第一次見面的地方，那裡開了一間烤串店。你們點了兩串，跟當年一樣搶著不付錢。', eff: { SAN: 6 }, grade: 2 },
     { id: 'fm_kidback', age: [52, 95], w: 4, if: 'EVT?[fam4]', text: '離家冒險的孩子回來了，帶著一身傷和一個寶箱。寶箱裡是要送你的生日禮物，晚了二十年。', eff: { SAN: 8 }, grade: 2 }
   );
 

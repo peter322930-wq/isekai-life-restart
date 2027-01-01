@@ -36,6 +36,9 @@
     //   缺的前置職業（例如聖騎士缺治療師）的轉職事件 ×(1＋pityPath×p)；p≥0.5 時這個稀有職業可以多佔一次轉職額度。當過一次就不再有保底。
     pityFrom: 8, pityFull: 90, pityW: 4, pitySlack: 12, pityPath: 3, // 12-26 朋友嫌死法一直重複：圖鑑還沒收集的死法權重 ×5；會直接導向沒收集死法的事件 ×2.5（只改「選哪個」，不改死亡機率）
     gradeW: [60, 28, 10, 2], // 詞條稀有度的抽取權重
+    // 2027-01-01 主人：連續幾輩子職業重複率太高。最近幾輩子當過的職業權重 ×jobRep[幾輩子前]、跟上一輩子同類型（data.jobKin）的 ×jobKin；
+    //   壓掉的權重讓給其他基本職業（總轉職機率不變，最多放大 jobRepMax 倍）；最近沒當過的基本職業，這輩子第一份工作的門檻放寬 jobFresh 點。
+    jobRep: [0.03, 0.08, 0.2, 0.4, 0.6, 0.8], jobKin: 0.3, jobRepMax: 6, jobFresh: 3,
   };
 
   function rng32(seed) {
@@ -147,6 +150,8 @@
           case 'AGE': return s.age; case 'JOB': return s.job; case 'JOBS': return s.jobs; case 'JOBN': return s.jobN;
           case 'EVT': return s.evt; case 'TRT': return s.trt; case 'TAG': return s.tag; case 'WLD': return s.wld; case 'WLDH': return s.wldh; case 'TMS': return (profile && profile.times) || 0;
           case 'ORG': return s.origin ? s.origin.id : '';
+          // 家庭線的時間（2027-01-01）：WED 結婚幾年、KID 有孩子幾年（還沒有＝−1）
+          case 'WED': return s.evt.has('g_marry') ? s.age - s.at.g_marry : -1; case 'KID': return s.evt.has('g_child') ? s.age - s.at.g_child : -1;
           // 上一輩子：PRV 有沒有、PJOB 最後的職業、PJOBS 當過的職業、PAGE 享年、PREP 聲望最高值、PKRM 善惡、PMNY 財富、PSCO 總評、PDK 死法種類、PDTH 死法編號
           case 'PRV': return pv ? 1 : 0; case 'PJOB': return pv ? pv.job : ''; case 'PJOBS': return new Set(pv ? pv.jobs : []);
           case 'PAGE': return pv ? pv.age : 0; case 'PREP': return pv ? pv.rep : 0; case 'PKRM': return pv ? pv.krm : 0; case 'PMNY': return pv ? pv.mny : 0; case 'PSCO': return pv ? pv.score : 0;
@@ -239,6 +244,13 @@
       // 前幾輩子剛看過的事件，這輩子少出現（上一輩子 ×0.25、上上輩子 ×0.45、再前一輩子 ×0.7；轉職事件不受影響）
       const recent = new Map();
       (profile.recent || []).forEach((ids, i, all) => { const f = [0.25, 0.45, 0.7][all.length - 1 - i] || 1; ids.forEach(id => recent.set(id, Math.min(recent.get(id) || 1, f))); });
+      // 最近幾輩子當過的職業（jobLog 由 finish 寫；舊存檔沒有就從 recent 的轉職事件推）
+      const jlog = (profile.jobLog || (profile.recent || []).map(ids => ids.map(id => ev.get(id)).filter(e => e && e.job).map(e => e.job))).slice().reverse();
+      const jobAgo = j => jlog.findIndex(l => l.includes(j));   // 幾輩子前當過（0＝上一輩子、−1＝最近沒當過）
+      const kinOf = j => (data.jobKin || []).find(k => k.includes(j)) || [];
+      const basic = e => e.job && !e.free && !rareOf(e);
+      const jobRepW = e => { if (!e.job || e.free || !jlog.length || onPath(e)) return 1; const n = jobAgo(e.job); if (n >= 0) return RULES.jobRep[n] || 1; return basic(e) && (jlog[0] || []).some(j => kinOf(j).includes(e.job)) ? RULES.jobKin : 1; };
+      const jobFresh = e => (basic(e) && jlog.length && !s.jobN && jobAgo(e.job) < 0 ? RULES.jobFresh : 0);
       const qOff = Math.floor(rand() * 97);
       // 圖鑑：已經收集過的死法（沒收集過的比較容易出現，見 RULES.dexNew／dexEv）
       const dexSeen = new Set(profile.deaths || []);
@@ -309,7 +321,7 @@
           if (!e.free && ((!e.fuse && s.jobN >= maxJobs() + (pityOf(e) >= 0.5 || (pity >= 0.5 && onPath(e)) ? 1 : 0)) || s.age - s.jobAge < RULES.jobGap)) return false; // fuse＝複合職業：把已經會的兩行合起來，不佔轉職次數（間隔照算）
         }
         const sl = Math.round(Math.max(pityOf(e), onPath(e) ? pity : 0) * RULES.pitySlack);   // 缺的前置職業也放寬（含同層互轉的 +8）
-        return reqOk(e.req, (e.job && s.jobN > 0 && (e.side || (jobs.get(e.job).tier || 1) === 1) ? RULES.jobSide : 0) - sl) && condOk(e, sl);
+        return reqOk(e.req, (e.job && s.jobN > 0 && (e.side || (jobs.get(e.job).tier || 1) === 1) ? RULES.jobSide : 0) - sl - jobFresh(e)) && condOk(e, sl);
       }
       function pickEvent() {
         let c = pool.filter(eligible);
@@ -317,7 +329,9 @@
         const top = Math.max.apply(null, c.map(e => e.prio || 0));
         c = c.filter(e => (e.prio || 0) === top);
         if (c.length > 1) c = c.filter(e => e.id !== s.last);
-        return wpick(c, e => (e.w || 1) / (1 + (s.cnt[e.id] || 0) * 2) * (e.job ? 1 : (recent.get(e.id) || 1)) * (newDeathEv(e) ? RULES.dexEv : 1) * (e.job && jobNewDeath(e.job) ? RULES.dexJob : 1) * (1 + pityOf(e) * RULES.pityW) * (onPath(e) ? 1 + pity * RULES.pityPath : 1) * wishW(e), rand);
+        const bj = jlog.length ? c.filter(basic) : [], sum = f => bj.reduce((n, e) => n + (e.w || 1) * f(e), 0);
+        const up = bj.length ? Math.min(RULES.jobRepMax, sum(() => 1) / sum(jobRepW)) : 1;
+        return wpick(c, e => jobRepW(e) * (basic(e) ? up : 1) * (e.w || 1) / (1 + (s.cnt[e.id] || 0) * 2) * (e.job ? 1 : (recent.get(e.id) || 1)) * (newDeathEv(e) ? RULES.dexEv : 1) * (e.job && jobNewDeath(e.job) ? RULES.dexJob : 1) * (1 + pityOf(e) * RULES.pityW) * (onPath(e) ? 1 + pity * RULES.pityPath : 1) * wishW(e), rand);
       }
       // 心願：相關事件比較容易出現（只改「選哪個」，不改死亡機率）
       function wishW(e) {
@@ -407,6 +421,7 @@
         deaths: u(p.deaths, s.death ? [s.death.id] : []), origins: u(p.origins, [s.origin.id]),
         traits: u(p.traits, s.trt), jobs: u(p.jobs, s.jobs), events: u(p.events, Array.from(s.evt).filter(id => !/[#@]/.test(id))),
         best: Math.max(p.best || 0, life.summary().score),
+        jobLog: (p.jobLog || []).concat([Array.from(s.jobs)]).slice(-RULES.jobRep.length),
         recent: (p.recent || []).concat([Array.from(s.evt).filter(id => !/[#@]/.test(id))]).slice(-3),
         wishes: (() => { const o = Object.assign({}, p.wishes || {}); if (s.wish) { const r = o[s.wish.id] = Object.assign({ n: 0, ok: 0 }, o[s.wish.id]); r.n++; if (s.wres === 2) r.ok++; } return o; })(),
         prev: s.death ? { job: s.job, jobs: Array.from(s.jobs), age: s.age, death: s.death.id, score: life.summary().score, rep: s.hi.REP, krm: s.v.KRM, mny: s.v.MNY } : (p.prev || null),

@@ -304,5 +304,8 @@
     { id: 'cb_runmoney', age: [16, 60], w: 4, if: 'AGI>=20&MNY<4', text: '你欠了一屁股債，但沒有人追得上你。債主們後來合資辦了一場以你為名的賽跑。', eff: { REP: 5, AGI: 1 }, grade: 2 }
   );
 
+  // 玩起來很像的職業（2027-01-01）：上一輩子當過其中一個，這輩子同組的其他職業也比較不容易遇到（engine.js RULES.jobKin）
+  D.jobKin = [['scholar', 'biologist', 'delver', 'appraiser', 'alchemist'], ['warrior', 'swordsman'], ['mage', 'summoner', 'astrologer'], ['banker', 'auctioneer', 'clerk']];
+
   if (typeof module === 'object' && module.exports) module.exports = D;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

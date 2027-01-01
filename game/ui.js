@@ -29,6 +29,9 @@
   // 新手引導：每個提示只出現到玩家看過／照做一次（存在另一個 key，eng.finish 重建存檔時才不會被洗掉）
   const tips = (() => { try { return JSON.parse(localStorage.getItem(KEY + '_tips')) || {}; } catch (e) { return {}; } })();
   const tipDone = k => { if (tips[k]) return; tips[k] = 1; try { localStorage.setItem(KEY + '_tips', JSON.stringify(tips)); } catch (e) { /* 無痕模式就每次都提示 */ } };
+  // 自動播放速度（2027-01-01）：[起跳毫秒, 每個字再多幾毫秒]；慢、中照這一年的字數停，快＝以前的固定速度
+  const SPEED = [[900, 90], [600, 40], [650, 0]];
+  let speed = (() => { try { const n = localStorage.getItem(KEY + '_speed'); return n !== null && SPEED[n] ? Number(n) : 1; } catch (e) { return 1; } })();
   let profile = load(), life = null, timer = null, moments = []; // moments＝這輩子的名場面（稀有事件），分享圖用
 
   // ---------- 首頁 ----------
@@ -110,7 +113,8 @@
     SHOWN.forEach(k => { const b = h('b', null, s.v[k]), c = h('div', null, h('span', null, D.stats[k]), b); cells[k] = { c, b }; prev[k] = s.v[k]; stats.append(c); });
     const log = h('ul', { class: 'log', 'aria-live': 'polite' });
     const nextB = h('button', { class: 'primary' }, t('過一年')), autoB = h('button', { class: 'ghost' }, t('自動'));
-    const ctrl = h('div', { class: 'ctrl row' }, autoB, nextB);
+    const speedName = () => [t('速度：慢'), t('速度：中'), t('速度：快')][speed], speedB = h('button', { class: 'ghost speed' }, speedName());
+    const ctrl = h('div', { class: 'ctrl row' }, autoB, speedB, nextB);
 
     // 句子後面標這一句讓數值變了多少（玩家 12-25 反應要一直上下看）；壽命不顯示
     const dv = l => {
@@ -134,23 +138,26 @@
       s.wld.forEach(id => badges.append(h('span', { class: 'badge w' }, D.world.find(w => w.id === id).name)));
       SHOWN.forEach(k => { const v = s.v[k], c = cells[k]; c.b.textContent = v; c.c.className = v > prev[k] ? 'up' : v < prev[k] ? 'down' : ''; prev[k] = v; });
     };
-    let box = null;
+    let box = null, held = null;   // held＝自動播放時先不跳出來的選擇：多停一拍讓人看完前面發生的事
     const put = (r, fresh) => {
       if (fresh) { box = h('div', null); log.append(h('li', { class: 'year' }, h('span', null, r.age < 0 ? '' : t('{0} 歲', r.age)), box)); }
       r.lines.forEach(l => { box.append(lineEl(l)); if ((l.t === 'event' || (l.t === 'world' && !l.over)) && l.grade >= 2) moments.push({ age: r.age, text: l.text, grade: l.grade, w: l.t === 'world' ? 1 : 0 }); });
       refresh(); log.scrollTop = log.scrollHeight;
-      if (r.choice) ask(r.choice); else if (r.ended) finish();
+      if (r.choice) { if (timer) held = r.choice; else ask(r.choice); } else if (r.ended) finish();
     };
-    const stopAuto = () => { clearInterval(timer); timer = null; autoB.textContent = t('自動'); };
-    const step = () => { if (s.ended || s.pending) return; put(life.next(), true); };
+    const stopAuto = () => { clearTimeout(timer); timer = null; autoB.textContent = t('自動'); };
+    const step = () => { if (held) { const c = held; held = null; return ask(c); } if (s.ended || s.pending) return; put(life.next(), true); };
+    // 停多久看這一年的字數；英文字母一個字算 0.4 個中文字
+    const wait = () => { const x = box ? box.textContent : '', cjk = (x.match(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/g) || []).length; return Math.max(held ? 1200 : 0, SPEED[speed][0] + SPEED[speed][1] * (cjk + (x.length - cjk) * 0.4)); };   // 跳出選擇前至少停 1.2 秒
+    const again = () => { clearTimeout(timer); timer = setTimeout(() => { step(); if (timer) again(); }, wait()); };
     function ask(c) {
-      stopAuto(); nextB.disabled = true; autoB.disabled = true;
+      stopAuto(); nextB.disabled = true; autoB.disabled = true; speedB.disabled = true;
       const veil = h('div', { class: 'veil', role: 'dialog', 'aria-modal': 'true', translate: 'no' }), isTrait = c.kind === 'trait';
       // 可以先把視窗收起來看前面的紀錄（朋友 12-25 反應選詞條時看不到剛剛發生什麼），下面換成「回到選擇」
       const back = h('button', { class: 'primary' }, t('回到選擇'));
-      const peek = () => { tipDone('peek'); veil.hidden = true; autoB.hidden = nextB.hidden = true; ctrl.append(back); back.focus(); };
-      back.addEventListener('click', () => { back.remove(); autoB.hidden = nextB.hidden = false; veil.hidden = false; (sheet.querySelector('.trait, .sheet > button') || back).focus(); });
-      const choose = o => { veil.remove(); back.remove(); autoB.hidden = nextB.hidden = false; nextB.disabled = false; autoB.disabled = false; box.append(h('p', { class: 'picked' }, isTrait ? t('你選了詞條「{0}」', o.name) : t('你選了「{0}」', o.name))); put(life.choose(o.id), false); };
+      const peek = () => { tipDone('peek'); veil.hidden = true; autoB.hidden = speedB.hidden = nextB.hidden = true; ctrl.append(back); back.focus(); };
+      back.addEventListener('click', () => { back.remove(); autoB.hidden = speedB.hidden = nextB.hidden = false; veil.hidden = false; (sheet.querySelector('.trait, .sheet > button') || back).focus(); });
+      const choose = o => { veil.remove(); back.remove(); autoB.hidden = speedB.hidden = nextB.hidden = false; nextB.disabled = autoB.disabled = speedB.disabled = false; box.append(h('p', { class: 'picked' }, isTrait ? t('你選了詞條「{0}」', o.name) : t('你選了「{0}」', o.name))); put(life.choose(o.id), false); };
       const sheet = h('div', { class: 'sheet' }, h('div', { class: 'shead' }, h('h2', null, isTrait ? t('成為{0}：挑一個詞條', jobName(c.job)) : t('你要怎麼做？')), h('button', { class: 'peek', onclick: peek }, t('先看紀錄'))),
         isTrait ? h('p', { class: 'hint' }, t('這個職業專屬的詞條，三選一。')) : h('p', { class: 'q' }, box.lastChild ? box.lastChild.firstChild.textContent : ''),
         !tips.peek ? h('p', { class: 'coach' }, t('想先看看前面發生了什麼，可以按右上角「先看紀錄」，看完再按「回到選擇」。')) : null);
@@ -163,13 +170,14 @@
       ctrl.replaceChildren(h('button', { class: 'primary', onclick: summary }, t('看這一輩子的總結')));
     }
     // 第一次玩：下面多一行操作說明，「過一年」按鈕會閃，按過就不再提示
-    const coach = !tips.play ? h('p', { class: 'coach' }, t('按「過一年」或點紀錄往下過；「自動」會一直過到要你選擇才停。句子後面的綠字、紅字是這一句讓數值變了多少。')) : null;
+    const coach = !tips.play ? h('p', { class: 'coach' }, t('按「過一年」或點紀錄往下過；「自動」會一直過到要你選擇才停，旁邊可以調快慢。句子後面的綠字、紅字是這一句讓數值變了多少。')) : null;
     if (coach) nextB.classList.add('pulse');
     const firstStep = () => { if (!coach || tips.play) return; tipDone('play'); nextB.classList.remove('pulse'); setTimeout(() => coach.remove(), 8000); };
     nextB.addEventListener('click', firstStep); autoB.addEventListener('click', firstStep);
     nextB.addEventListener('click', step);
     log.addEventListener('click', step);
-    autoB.addEventListener('click', () => { if (timer) return stopAuto(); autoB.textContent = t('停'); timer = setInterval(step, 650); });
+    autoB.addEventListener('click', () => { if (timer) return stopAuto(); autoB.textContent = t('停'); timer = -1; step(); if (timer) again(); });
+    speedB.addEventListener('click', () => { speed = (speed + 1) % SPEED.length; speedB.textContent = speedName(); try { localStorage.setItem(KEY + '_speed', speed); } catch (e) { /* 無痕模式就不記 */ } if (timer) again(); });
 
     show(h('section', { class: 'screen play' }, h('div', { class: 'top' }, h('div', { class: 'who' }, ageB, badges), stats), log, coach, ctrl), false);
     put({ age: -1, lines: life.opening }, true);
